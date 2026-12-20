@@ -88,14 +88,14 @@ fn count_n_enemies(app: &mut App) -> usize {
 #[cfg(test)]
 fn get_enemy_position(app: &mut App) -> Vec2 {
     let mut query = app.world_mut().query::<(&Transform, &Enemy)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     transform.translation.xy()
 }
 
 #[cfg(test)]
 fn get_enemy_scale(app: &mut App) -> Vec2 {
     let mut query = app.world_mut().query::<(&Transform, &Enemy)>();
-    let (transform, _) = query.single(app.world());
+    let (transform, _) = query.single(app.world()).unwrap();
     assert_eq!(transform.scale.z, 1.0); // 2D
     transform.scale.xy()
 }
@@ -111,7 +111,7 @@ fn respond_to_mouse_button_press(
         assert_ne!(0, window_query.iter().len());
         assert_ne!(2, window_query.iter().len());
         assert_eq!(1, window_query.iter().len());
-        let window = window_query.single();
+        let window = window_query.single().unwrap();
         if !is_cursor_in_window(window) {
             return
         }
@@ -120,7 +120,7 @@ fn respond_to_mouse_button_press(
         assert_ne!(0, camera_q.iter().len());
         assert_ne!(2, camera_q.iter().len());
         assert_eq!(1, camera_q.iter().len());
-        let (camera, camera_transform) = camera_q.single();
+        let (camera, camera_transform) = camera_q.single().unwrap();
 
         if !is_cursor_pos_in_viewport(camera, camera_transform, cursor_pos) {
             // If the cursor is in the window, the cursor is in the viewport in this case
@@ -129,7 +129,7 @@ fn respond_to_mouse_button_press(
         }
         let world_position = get_world_position(camera, camera_transform, cursor_pos);
 
-        let mut enemy_transform = enemy_query.single_mut();
+        let mut enemy_transform = enemy_query.single_mut().unwrap();
         let enemy_min_x = enemy_transform.translation.x - (enemy_transform.scale.x / 2.0);
         let enemy_min_y = enemy_transform.translation.y - (enemy_transform.scale.y / 2.0);
         let enemy_max_x = enemy_transform.translation.x + (enemy_transform.scale.x / 2.0);
@@ -189,7 +189,7 @@ mod tests {
         assert!(app.is_plugin_added::<InputPlugin>());
         app.update();
         let mut query = app.world_mut().query::<&mut Window>();
-        let mut window = query.single_mut(app.world_mut());
+        let mut window = query.single_mut(app.world_mut()).unwrap();
         let pos_before = get_cursor_position_logical_mut(&window);
         let new_pos = pos_before + Vec2::new(1.2, 3.4);
         set_cursor_position_logical(&mut window, new_pos);
